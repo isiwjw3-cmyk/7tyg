@@ -1,0 +1,655 @@
+-- TS. / AS. Custom Animation Script v3 | Fixed Both 4D Orbs + 3D Eyes + 6D Eye-Tail Flames + Auto Unlock Camera
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+
+local player = Players.LocalPlayer
+local camera = workspace.CurrentCamera
+local playerGui = player:WaitForChild("PlayerGui")
+
+if playerGui:FindFirstChild("TS_Anim3D4D_GUI") then
+	playerGui.TS_Anim3D4D_GUI:Destroy()
+end
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "TS_Anim3D4D_GUI"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.IgnoreGuiInset = false
+ScreenGui.DisplayOrder = 1000
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+ScreenGui.Parent = playerGui
+
+local function makeDraggable(guiObject, dragHandle)
+	local dragging = false
+	local dragInput = nil
+	local dragStart = Vector2.zero
+	local startPos = UDim2.new()
+	local handle = dragHandle or guiObject
+
+	handle.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+			dragging = true
+			dragStart = Vector2.new(input.Position.X, input.Position.Y)
+			startPos = guiObject.Position
+			dragInput = input
+
+			input.Changed:Connect(function()
+				if input.UserInputState == Enum.UserInputState.End then
+					dragging = false
+				end
+			end)
+		end
+	end)
+
+	handle.InputChanged:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseMovement then
+			dragInput = input
+		end
+	end)
+
+	UserInputService.InputChanged:Connect(function(input)
+		if dragging and input == dragInput then
+			local delta = Vector2.new(input.Position.X, input.Position.Y) - dragStart
+			guiObject.Position = UDim2.new(
+				startPos.X.Scale,
+				startPos.X.Offset + delta.X,
+				startPos.Y.Scale,
+				startPos.Y.Offset + delta.Y
+			)
+		end
+	end)
+end
+
+-- ปุ่มลอยเปิด/ปิดเมนู
+local OpenBtn = Instance.new("TextButton")
+OpenBtn.Name = "OpenBtn"
+OpenBtn.Size = UDim2.new(0, 52, 0, 52)
+OpenBtn.Position = UDim2.new(0.08, 0, 0.30, 0)
+OpenBtn.BackgroundColor3 = Color3.fromRGB(20, 18, 30)
+OpenBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+OpenBtn.Text = "3D/6D"
+OpenBtn.Font = Enum.Font.GothamBold
+OpenBtn.TextSize = 13
+OpenBtn.Active = true
+OpenBtn.Draggable = true
+OpenBtn.Parent = ScreenGui
+
+local OpenCorner = Instance.new("UICorner")
+OpenCorner.CornerRadius = UDim.new(1, 0)
+OpenCorner.Parent = OpenBtn
+
+local OpenStroke = Instance.new("UIStroke")
+OpenStroke.Color = Color3.fromRGB(185, 70, 255)
+OpenStroke.Thickness = 1.8
+OpenStroke.Parent = OpenBtn
+
+-- หน้าต่างหลัก
+local MainFrame = Instance.new("Frame")
+MainFrame.Name = "MainFrame"
+MainFrame.Size = UDim2.new(0, 232, 0, 146)
+MainFrame.Position = UDim2.new(0.5, -116, 0.5, -73)
+MainFrame.BackgroundColor3 = Color3.fromRGB(16, 15, 24)
+MainFrame.BorderSizePixel = 0
+MainFrame.Visible = true
+MainFrame.Active = true
+MainFrame.Parent = ScreenGui
+
+local MainCorner = Instance.new("UICorner")
+MainCorner.CornerRadius = UDim.new(0, 12)
+MainCorner.Parent = MainFrame
+
+local MainStroke = Instance.new("UIStroke")
+MainStroke.Color = Color3.fromRGB(185, 70, 255)
+MainStroke.Thickness = 1.6
+MainStroke.Parent = MainFrame
+
+local TopBar = Instance.new("Frame")
+TopBar.Name = "TopBar"
+TopBar.Size = UDim2.new(1, 0, 0, 34)
+TopBar.BackgroundColor3 = Color3.fromRGB(25, 22, 38)
+TopBar.BorderSizePixel = 0
+TopBar.Parent = MainFrame
+
+local TopCorner = Instance.new("UICorner")
+TopCorner.CornerRadius = UDim.new(0, 12)
+TopCorner.Parent = TopBar
+
+local TitleLabel = Instance.new("TextLabel")
+TitleLabel.Size = UDim2.new(1, -40, 1, 0)
+TitleLabel.Position = UDim2.new(0, 12, 0, 0)
+TitleLabel.BackgroundTransparency = 1
+TitleLabel.Text = "ANIMATION  |  3D • 4D • 6D"
+TitleLabel.TextColor3 = Color3.fromRGB(245, 240, 255)
+TitleLabel.Font = Enum.Font.GothamBold
+TitleLabel.TextSize = 12
+TitleLabel.TextXAlignment = Enum.TextXAlignment.Left
+TitleLabel.Parent = TopBar
+
+local CloseBtn = Instance.new("TextButton")
+CloseBtn.Name = "CloseBtn"
+CloseBtn.Size = UDim2.new(0, 30, 0, 26)
+CloseBtn.Position = UDim2.new(1, -35, 0, 4)
+CloseBtn.BackgroundColor3 = Color3.fromRGB(55, 25, 38)
+CloseBtn.TextColor3 = Color3.fromRGB(255, 115, 145)
+CloseBtn.Text = "X"
+CloseBtn.Font = Enum.Font.GothamBold
+CloseBtn.TextSize = 12
+CloseBtn.Parent = TopBar
+
+local CloseCorner = Instance.new("UICorner")
+CloseCorner.CornerRadius = UDim.new(0, 8)
+CloseCorner.Parent = CloseBtn
+
+local ToggleAnimBtn = Instance.new("TextButton")
+ToggleAnimBtn.Name = "ToggleAnimBtn"
+ToggleAnimBtn.Size = UDim2.new(1, -24, 0, 42)
+ToggleAnimBtn.Position = UDim2.new(0, 12, 0, 46)
+ToggleAnimBtn.BackgroundColor3 = Color3.fromRGB(32, 28, 48)
+ToggleAnimBtn.TextColor3 = Color3.fromRGB(230, 225, 250)
+ToggleAnimBtn.Text = "ANIMATION : OFF"
+ToggleAnimBtn.Font = Enum.Font.GothamBold
+ToggleAnimBtn.TextSize = 14
+ToggleAnimBtn.Parent = MainFrame
+
+local ToggleCorner = Instance.new("UICorner")
+ToggleCorner.CornerRadius = UDim.new(0, 10)
+ToggleCorner.Parent = ToggleAnimBtn
+
+local StatusLabel = Instance.new("TextLabel")
+StatusLabel.Size = UDim2.new(1, -24, 0, 24)
+StatusLabel.Position = UDim2.new(0, 12, 0, 96)
+StatusLabel.BackgroundTransparency = 1
+StatusLabel.Text = "พร้อมใช้งาน"
+StatusLabel.TextColor3 = Color3.fromRGB(165, 160, 195)
+StatusLabel.Font = Enum.Font.Gotham
+StatusLabel.TextSize = 11
+StatusLabel.Parent = MainFrame
+
+makeDraggable(MainFrame, TopBar)
+
+local animActive = false
+local animSeqId = 0
+local spawnedParts = {}
+local savedFaceStates = {}
+local camFollowConn = nil
+local effectLoopConn = nil
+local currentCamDist = 11
+local targetCamDist = 11
+local camYaw = 0
+local camPitch = -0.10
+local dragCamConn = nil
+
+local function getCharParts()
+	local char = player.Character
+	if not char then return nil, nil, nil end
+	local head = char:FindFirstChild("Head")
+	local root = char:FindFirstChild("HumanoidRootPart")
+	local hum = char:FindFirstChildOfClass("Humanoid")
+	return char, head, root, hum
+end
+
+local function trackPart(inst)
+	table.insert(spawnedParts, inst)
+	return inst
+end
+
+local function restoreCamera()
+	if camFollowConn then camFollowConn:Disconnect() camFollowConn = nil end
+	if dragCamConn then dragCamConn:Disconnect() dragCamConn = nil end
+
+	camera.CameraType = Enum.CameraType.Custom
+	local _, _, _, hum = getCharParts()
+	if hum then
+		camera.CameraSubject = hum
+	end
+	player.CameraMode = Enum.CameraMode.Classic
+	player.CameraMinZoomDistance = 0.5
+	player.CameraMaxZoomDistance = 400
+end
+
+local function create3DEye(head, sideSign)
+	local eyeModel = Instance.new("Model")
+	eyeModel.Name = sideSign < 0 and "Eye3D_Left" or "Eye3D_Right"
+	eyeModel.Parent = head
+
+	local eyeW = 0.21
+	local eyeH = 0.125
+	local eyeDepth = 0.05
+	local xOffset = sideSign * 0.19
+	local yOffset = 0.06
+	local zOffset = -(head.Size.Z * 0.5) - 0.02
+
+	local baseCF = head.CFrame * CFrame.new(xOffset, yOffset, zOffset)
+
+	local framePart = Instance.new("Part")
+	framePart.Name = "EyeFrame"
+	framePart.Size = Vector3.new(eyeW + 0.036, eyeH + 0.036, eyeDepth * 0.7)
+	framePart.Material = Enum.Material.SmoothPlastic
+	framePart.Color = Color3.fromRGB(12, 12, 14)
+	framePart.CanCollide = false
+	framePart.Massless = true
+	framePart.CFrame = baseCF
+	framePart.Parent = eyeModel
+
+	local leftBlue = Instance.new("Part")
+	leftBlue.Name = "LeftBlue"
+	leftBlue.Size = Vector3.new(eyeW * 0.36, eyeH, eyeDepth)
+	leftBlue.Material = Enum.Material.Neon
+	leftBlue.Color = Color3.fromRGB(28, 75, 255)
+	leftBlue.CanCollide = false
+	leftBlue.Massless = true
+	leftBlue.CFrame = baseCF * CFrame.new(-eyeW * 0.32, 0, -0.008)
+	leftBlue.Parent = eyeModel
+
+	local rightRed = Instance.new("Part")
+	rightRed.Name = "RightRed"
+	rightRed.Size = Vector3.new(eyeW * 0.36, eyeH, eyeDepth)
+	rightRed.Material = Enum.Material.Neon
+	rightRed.Color = Color3.fromRGB(235, 30, 45)
+	rightRed.CanCollide = false
+	rightRed.Massless = true
+	rightRed.CFrame = baseCF * CFrame.new(eyeW * 0.32, 0, -0.008)
+	rightRed.Parent = eyeModel
+
+	local centerWhite = Instance.new("Part")
+	centerWhite.Name = "CenterWhite"
+	centerWhite.Size = Vector3.new(eyeW * 0.28, eyeH, eyeDepth * 1.15)
+	centerWhite.Material = Enum.Material.SmoothPlastic
+	centerWhite.Color = Color3.fromRGB(242, 244, 248)
+	centerWhite.CanCollide = false
+	centerWhite.Massless = true
+	centerWhite.CFrame = baseCF * CFrame.new(0, 0, -0.012)
+	centerWhite.Parent = eyeModel
+
+	local centerDot = Instance.new("Part")
+	centerDot.Name = "CenterDot"
+	centerDot.Shape = Enum.PartType.Ball
+	centerDot.Size = Vector3.new(0.045, 0.045, 0.032)
+	centerDot.Material = Enum.Material.Neon
+	centerDot.Color = Color3.fromRGB(230, 25, 35)
+	centerDot.CanCollide = false
+	centerDot.Massless = true
+	centerDot.CFrame = baseCF * CFrame.new(0, 0, -0.022)
+	centerDot.Parent = eyeModel
+
+	local veinColors = {
+		{x = -eyeW * 0.36, color = Color3.fromRGB(255, 35, 55)},
+		{x = -eyeW * 0.25, color = Color3.fromRGB(255, 35, 55)},
+		{x = eyeW * 0.25,  color = Color3.fromRGB(45, 110, 255)},
+		{x = eyeW * 0.36,  color = Color3.fromRGB(45, 110, 255)},
+	}
+	for i, v in ipairs(veinColors) do
+		local vein = Instance.new("Part")
+		vein.Name = "Vein_" .. i
+		vein.Size = Vector3.new(0.010, eyeH * 0.85, 0.012)
+		vein.Material = Enum.Material.Neon
+		vein.Color = v.color
+		vein.CanCollide = false
+		vein.Massless = true
+		vein.CFrame = baseCF * CFrame.new(v.x, 0, -0.018) * CFrame.Angles(0, 0, math.rad((i % 2 == 0) and 14 or -14))
+		vein.Parent = eyeModel
+	end
+
+	for _, p in ipairs(eyeModel:GetChildren()) do
+		if p:IsA("BasePart") then
+			local weld = Instance.new("WeldConstraint")
+			weld.Part0 = head
+			weld.Part1 = p
+			weld.Parent = p
+		end
+	end
+
+	trackPart(eyeModel)
+	return eyeModel
+end
+
+local function create6DEyeTailFlame(head, sideSign)
+	local flameModel = Instance.new("Model")
+	flameModel.Name = sideSign < 0 and "Flame6D_Left" or "Flame6D_Right"
+	flameModel.Parent = head
+
+	local tailX = sideSign * 0.31
+	local tailY = 0.06
+	local tailZ = -(head.Size.Z * 0.5) - 0.02
+
+	local spikes = {}
+	local spikeDefs = {
+		{dx = 0.14, dy = 0.16, dz = 0.02,  w = 0.075, h = 0.26, d = 0.035, angle = -32, isBlueStreak = false},
+		{dx = 0.24, dy = 0.22, dz = 0.04,  w = 0.085, h = 0.34, d = 0.035, angle = -45, isBlueStreak = false},
+		{dx = 0.33, dy = 0.15, dz = 0.01,  w = 0.070, h = 0.28, d = 0.035, angle = -58, isBlueStreak = false},
+		{dx = 0.26, dy = 0.04, dz = -0.02, w = 0.065, h = 0.24, d = 0.035, angle = -72, isBlueStreak = false},
+		{dx = 0.18, dy = -0.08, dz = 0.03, w = 0.060, h = 0.20, d = 0.035, angle = -115, isBlueStreak = false},
+		{dx = 0.17, dy = 0.15, dz = 0.045, w = 0.016, h = 0.19, d = 0.02,  angle = -35, isBlueStreak = true},
+		{dx = 0.25, dy = 0.19, dz = 0.05,  w = 0.016, h = 0.23, d = 0.02,  angle = -48, isBlueStreak = true},
+		{dx = 0.21, dy = -0.05, dz = 0.045,w = 0.015, h = 0.14, d = 0.02,  angle = -110, isBlueStreak = true},
+	}
+
+	for layerIdx = 1, 2 do
+		local layerDepthOffset = (layerIdx == 1) and 0.02 or -0.025
+		local layerTilt = (layerIdx == 1) and 0.12 or -0.14
+
+		for i, sp in ipairs(spikeDefs) do
+			local part = Instance.new("Part")
+			part.Name = (sp.isBlueStreak and "BlueFlameLine_" or "RedFlameSpike_") .. layerIdx .. "_" .. i
+			part.Size = Vector3.new(sp.w, sp.h, sp.d)
+			part.Material = Enum.Material.Neon
+			part.CanCollide = false
+			part.Massless = true
+
+			if sp.isBlueStreak then
+				part.Color = Color3.fromRGB(45, 95, 255)
+			else
+				part.Color = (layerIdx == 1) and Color3.fromRGB(165, 18, 24) or Color3.fromRGB(120, 12, 18)
+			end
+
+			local localCF = head.CFrame
+				* CFrame.new(tailX + (sideSign * sp.dx), tailY + sp.dy, tailZ + sp.dz + layerDepthOffset)
+				* CFrame.Angles(0, sideSign * layerTilt, math.rad(-sideSign * sp.angle))
+
+			part.CFrame = localCF
+			part.Parent = flameModel
+
+			local weld = Instance.new("WeldConstraint")
+			weld.Part0 = head
+			weld.Part1 = part
+			weld.Parent = part
+
+			table.insert(spikes, {
+				part = part,
+				baseCFrame = head.CFrame:ToObjectSpace(localCF),
+				phase = (i * 0.7) + (layerIdx * 1.1),
+				isBlue = sp.isBlueStreak
+			})
+		end
+	end
+
+	trackPart(flameModel)
+	return {
+		model = flameModel,
+		spikes = spikes,
+		head = head,
+		sideSign = sideSign
+	}
+end
+
+-- ลูกบอล 4 มิติ: ปรับขนาดวงแหวนม่วงให้ตัดกับแกนแดงและขอบดำชัดเจนขึ้น
+local function create4DOrb(parentFolder, name)
+	local holder = Instance.new("Model")
+	holder.Name = name
+	holder.Parent = parentFolder
+
+	local coreRed = Instance.new("Part")
+	coreRed.Name = "CoreRed"
+	coreRed.Shape = Enum.PartType.Ball
+	coreRed.Size = Vector3.new(1.85, 1.85, 1.85)
+	coreRed.Material = Enum.Material.Neon
+	coreRed.Color = Color3.fromRGB(235, 22, 32)
+	coreRed.CanCollide = false
+	coreRed.Anchored = true
+	coreRed.Parent = holder
+
+	local outlineBlack = Instance.new("Part")
+	outlineBlack.Name = "OutlineBlack"
+	outlineBlack.Shape = Enum.PartType.Ball
+	outlineBlack.Size = Vector3.new(1.98, 1.98, 1.98)
+	outlineBlack.Material = Enum.Material.SmoothPlastic
+	outlineBlack.Color = Color3.fromRGB(8, 8, 10)
+	outlineBlack.Transparency = 0.45
+	outlineBlack.CanCollide = false
+	outlineBlack.Anchored = true
+	outlineBlack.Parent = holder
+
+	local rings = {}
+	local ringConfigs = {
+		{size = Vector3.new(2.55, 2.55, 0.28), rot = Vector3.new(25, 15, 0),    color = Color3.fromRGB(215, 105, 255)},
+		{size = Vector3.new(2.70, 0.28, 2.70), rot = Vector3.new(-35, 45, 20),  color = Color3.fromRGB(185, 70, 255)},
+		{size = Vector3.new(0.28, 2.75, 2.75), rot = Vector3.new(60, -25, 35),  color = Color3.fromRGB(235, 145, 255)},
+		{size = Vector3.new(2.45, 2.45, 0.25), rot = Vector3.new(-65, 70, -40), color = Color3.fromRGB(170, 55, 250)},
+	}
+
+	for idx, cfg in ipairs(ringConfigs) do
+		local ring = Instance.new("Part")
+		ring.Name = "HyperRing_" .. idx
+		ring.Size = cfg.size
+		ring.Material = Enum.Material.Neon
+		ring.Color = cfg.color
+		ring.CanCollide = false
+		ring.Anchored = true
+		ring.Parent = holder
+
+		local mesh = Instance.new("SpecialMesh")
+		mesh.MeshType = Enum.MeshType.Sphere
+		mesh.Parent = ring
+
+		table.insert(rings, {
+			part = ring,
+			baseRot = cfg.rot,
+			speed = (idx % 2 == 0) and 2.5 or -2.2
+		})
+	end
+
+	trackPart(holder)
+	return {
+		model = holder,
+		core = coreRed,
+		outline = outlineBlack,
+		rings = rings,
+		scale = 0.01
+	}
+end
+
+local function clearEffects()
+	if camFollowConn then camFollowConn:Disconnect() camFollowConn = nil end
+	if effectLoopConn then effectLoopConn:Disconnect() effectLoopConn = nil end
+	if dragCamConn then dragCamConn:Disconnect() dragCamConn = nil end
+
+	for _, item in ipairs(spawnedParts) do
+		if item and item.Parent then
+			item:Destroy()
+		end
+	end
+	table.clear(spawnedParts)
+
+	for decal, wasVisible in pairs(savedFaceStates) do
+		if decal and decal.Parent then
+			decal.Transparency = wasVisible
+		end
+	end
+	table.clear(savedFaceStates)
+end
+
+local function stopAnimation()
+	animActive = false
+	animSeqId += 1
+	clearEffects()
+	restoreCamera()
+
+	ToggleAnimBtn.Text = "ANIMATION : OFF"
+	ToggleAnimBtn.BackgroundColor3 = Color3.fromRGB(32, 28, 48)
+	ToggleAnimBtn.TextColor3 = Color3.fromRGB(230, 225, 250)
+	StatusLabel.Text = "เลิกล็อคกล้องและล้างเอฟเฟกต์แล้ว"
+	StatusLabel.TextColor3 = Color3.fromRGB(165, 160, 195)
+end
+
+local function startAnimation()
+	local char, head, root, hum = getCharParts()
+	if not char or not head or not root or not hum then return end
+
+	clearEffects()
+	animActive = true
+	animSeqId += 1
+	local mySeq = animSeqId
+
+	ToggleAnimBtn.Text = "ANIMATION : ON"
+	ToggleAnimBtn.BackgroundColor3 = Color3.fromRGB(145, 55, 235)
+	ToggleAnimBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+	StatusLabel.Text = "1/3 ซูมเข้าหน้า • ตา 3D & ไฟ 6D..."
+	StatusLabel.TextColor3 = Color3.fromRGB(220, 150, 255)
+
+	for _, child in ipairs(head:GetChildren()) do
+		if child:IsA("Decal") then
+			savedFaceStates[child] = child.Transparency
+			child.Transparency = 1
+		end
+	end
+
+	local headLook = head.CFrame.LookVector
+	camYaw = math.atan2(headLook.X, headLook.Z)
+	camPitch = -0.06
+	currentCamDist = 10
+	targetCamDist = 2.5
+	camera.CameraType = Enum.CameraType.Scriptable
+
+	dragCamConn = UserInputService.InputChanged:Connect(function(input, processed)
+		if not animActive or processed then return end
+		if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseMovement then
+			camYaw = camYaw - (input.Delta.X * 0.0045)
+			camPitch = math.clamp(camPitch - (input.Delta.Y * 0.0045), -1.1, 1.1)
+		end
+	end)
+
+	create3DEye(head, -1)
+	create3DEye(head, 1)
+	local leftFlame = create6DEyeTailFlame(head, -1)
+	local rightFlame = create6DEyeTailFlame(head, 1)
+
+	local orbFolder = Instance.new("Folder")
+	orbFolder.Name = "Orbs4D_Folder"
+	orbFolder.Parent = workspace
+	trackPart(orbFolder)
+
+	local leftOrb = create4DOrb(orbFolder, "Orb4D_Left")
+	local rightOrb = create4DOrb(orbFolder, "Orb4D_Right")
+
+	local startTime = os.clock()
+
+	camFollowConn = RunService.RenderStepped:Connect(function(dt)
+		if not animActive then return end
+		local c, h, r = getCharParts()
+		if not c or not h or not r then return end
+
+		currentCamDist = currentCamDist + (targetCamDist - currentCamDist) * math.clamp(dt * 6, 0, 1)
+
+		local focusTarget = (currentCamDist < 5.5) and (h.Position + Vector3.new(0, 0.05, 0)) or (r.Position + Vector3.new(0, 0.6, 0))
+		local rot = CFrame.fromOrientation(camPitch, camYaw, 0)
+		local camPos = focusTarget - (rot.LookVector * currentCamDist)
+		camera.CFrame = CFrame.lookAt(camPos, focusTarget)
+	end)
+
+	effectLoopConn = RunService.Heartbeat:Connect(function()
+		if not animActive then return end
+		local c, h, r = getCharParts()
+		if not c or not h or not r then return end
+
+		local elapsed = os.clock() - startTime
+
+		for _, fl in ipairs({leftFlame, rightFlame}) do
+			if fl.head and fl.head.Parent then
+				for _, spItem in ipairs(fl.spikes) do
+					if spItem.part and spItem.part.Parent then
+						local flicker = math.sin(elapsed * 12 + spItem.phase) * 0.06
+						local warpAngle = math.cos(elapsed * 8 + spItem.phase) * 0.08
+						spItem.part.CFrame = fl.head.CFrame
+							* spItem.baseCFrame
+							* CFrame.new(0, flicker, 0)
+							* CFrame.Angles(warpAngle, -warpAngle * 0.7, flicker * 1.4)
+					end
+				end
+			end
+		end
+
+		-- จัดระยะซ้าย-ขวาให้อยู่ในกรอบมุมกล้องทั้ง 2 ข้างอย่างชัดเจน
+		local sideDist = 3.2
+		local floatY = math.sin(elapsed * 3.2) * 0.25
+		local camFlatLook = Vector3.new(camera.CFrame.LookVector.X, 0, camera.CFrame.LookVector.Z)
+		local viewYaw = (camFlatLook.Magnitude > 0.001) and math.atan2(-camFlatLook.X, -camFlatLook.Z) or camYaw
+		local baseCF = CFrame.new(r.Position) * CFrame.Angles(0, viewYaw, 0)
+
+		local orbs = {
+			{obj = leftOrb,  offset = Vector3.new(-sideDist, 0.45 + floatY, 0)},
+			{obj = rightOrb, offset = Vector3.new(sideDist,  0.45 - floatY, 0)},
+		}
+
+		for idx, item in ipairs(orbs) do
+			local o = item.obj
+			local s = math.max(o.scale, 0.001)
+			local centerPos = (baseCF * CFrame.new(item.offset)).Position
+
+			o.core.Size = Vector3.new(1.85, 1.85, 1.85) * s
+			o.core.CFrame = CFrame.new(centerPos) * CFrame.Angles(0, elapsed * 2.5, 0)
+
+			o.outline.Size = Vector3.new(1.98, 1.98, 1.98) * s
+			o.outline.CFrame = CFrame.new(centerPos)
+
+			for rIdx, ringInfo in ipairs(o.rings) do
+				ringInfo.part.Size = ringInfo.size * s
+				local spin = elapsed * ringInfo.speed * ((idx == 1 and rIdx % 2 == 0) and -1 or 1)
+				ringInfo.part.CFrame = CFrame.new(centerPos)
+					* CFrame.Angles(
+						math.rad(ringInfo.baseRot.X) + spin,
+						math.rad(ringInfo.baseRot.Y) + (spin * 0.8),
+						math.rad(ringInfo.baseRot.Z) - (spin * 0.6)
+					)
+			end
+		end
+	end)
+
+	task.delay(1.3, function()
+		if not animActive or animSeqId ~= mySeq then return end
+		StatusLabel.Text = "2/3 ซูมออกให้เห็นตัวละครทั้งหมด..."
+		targetCamDist = 11.5
+	end)
+
+	task.delay(2.0, function()
+		if not animActive or animSeqId ~= mySeq then return end
+		StatusLabel.Text = "3/3 ลูกบอล 4D & ไฟหางตา 6D พร้อม!"
+		StatusLabel.TextColor3 = Color3.fromRGB(140, 255, 190)
+
+		local tweenInfo = TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+		local leftVal = Instance.new("NumberValue")
+		leftVal.Value = 0.01
+		trackPart(leftVal)
+
+		local rightVal = Instance.new("NumberValue")
+		rightVal.Value = 0.01
+		trackPart(rightVal)
+
+		leftVal.Changed:Connect(function(v)
+			leftOrb.scale = v
+		end)
+		rightVal.Changed:Connect(function(v)
+			rightOrb.scale = v
+		end)
+
+		TweenService:Create(leftVal, tweenInfo, {Value = 1}):Play()
+		TweenService:Create(rightVal, tweenInfo, {Value = 1}):Play()
+	end)
+
+	task.delay(3.4, function()
+		if not animActive or animSeqId ~= mySeq then return end
+		restoreCamera()
+		StatusLabel.Text = "เสร็จสิ้น • เลิกล็อคกล้องแล้ว"
+		StatusLabel.TextColor3 = Color3.fromRGB(150, 225, 255)
+	end)
+end
+
+ToggleAnimBtn.MouseButton1Click:Connect(function()
+	if animActive then
+		stopAnimation()
+	else
+		startAnimation()
+	end
+end)
+
+OpenBtn.MouseButton1Click:Connect(function()
+	MainFrame.Visible = not MainFrame.Visible
+end)
+
+CloseBtn.MouseButton1Click:Connect(function()
+	MainFrame.Visible = false
+end)
+
+player.CharacterAdded:Connect(function()
+	stopAnimation()
+end)
